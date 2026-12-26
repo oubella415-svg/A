@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TagTalk | مراسلة فورية بخصوصية تامة</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        * {
+            font-family: 'Cairo', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0F172A;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        /* Gradient Utilities */
+        .brand-gradient {
+            background: linear-gradient(135deg, #2563EB 0%, #06B6D4 50%, #7C3AED 100%);
+        }
+        .brand-gradient-subtle {
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.15) 0%, rgba(124, 58, 237, 0.15) 100%);
+        }
+        .msg-sent-gradient {
+            background: linear-gradient(135deg, #2563EB 0%, #7C3AED 100%);
+        }
+        /* Smooth animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(6, 182, 212, 0.25); }
+            50% { box-shadow: 0 0 35px rgba(124, 58, 237, 0.45); }
+        }
+        .logo-glow {
+            animation: pulse-glow 4s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-[#0F172A] text-slate-100 h-screen overflow-hidden flex flex-col selection:bg-cyan-500/30">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none w-[90%] max-w-sm"></div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="fixed inset-0 bg-[#0F172A] z-50 flex flex-col items-center justify-center transition-opacity duration-300">
+        <div class="w-16 h-16 rounded-2xl brand-gradient flex items-center justify-center logo-glow mb-4">
+            <svg class="w-10 h-10 text-white" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M24 6C13.5 6 5 13.6 5 23C5 27.6 7.1 31.8 10.6 34.8L8 42L16.5 39.2C18.9 39.7 21.4 40 24 40C34.5 40 43 32.4 43 23C43 13.6 34.5 6 24 6Z" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M21 16L18.5 30M29.5 16L27 30M15.5 20.5H32.5M14.5 25.5H31.5" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+            </svg>
+        </div>
+        <p class="text-slate-300 font-semibold text-lg tracking-wide">جاري التحميل...</p>
+    </div>
+
+    <!-- ==================== LOGIN SCREEN ==================== -->
+    <div id="login-screen" class="hidden flex-1 flex items-center justify-center p-4 relative overflow-hidden">
+        <!-- Ambient Background Orbs -->
+        <div class="absolute -top-32 -right-32 w-96 h-96 bg-blue-600/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-32 -left-32 w-96 h-96 bg-purple-600/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="w-full max-w-md bg-[#1E293B]/80 backdrop-blur-xl border border-slate-700/60 rounded-3xl p-8 shadow-2xl text-center relative z-10 animate-fade-in">
+            <!-- Custom SVG Logo -->
+            <div class="mx-auto w-20 h-20 rounded-2xl brand-gradient flex items-center justify-center shadow-lg logo-glow mb-6">
+                <svg class="w-12 h-12 text-white" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M24 6C13.5 6 5 13.6 5 23C5 27.6 7.1 31.8 10.6 34.8L8 42L16.5 39.2C18.9 39.7 21.4 40 24 40C34.5 40 43 32.4 43 23C43 13.6 34.5 6 24 6Z" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M21 16L18.5 30M29.5 16L27 30M15.5 20.5H32.5M14.5 25.5H31.5" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+                </svg>
+            </div>
+
+            <h1 class="text-4xl font-extrabold tracking-tight mb-2">
+                <span class="text-white">Tag</span><span class="bg-clip-text text-transparent bg-gradient-to-l from-cyan-400 to-blue-400">Talk</span>
+            </h1>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-8">
+                مراسلة فورية بخصوصية تامة — بدون رقم هاتف، فقط بالكود الخاص بك
+            </p>
+
+            <!-- Feature Badges -->
+            <div class="grid grid-cols-3 gap-2 mb-8 text-xs text-slate-300">
+                <div class="bg-slate-800/70 border border-slate-700/50 rounded-xl p-2.5 flex flex-col items-center gap-1.5">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-cyan-400"></i>
+                    <span>بدون رقم</span>
+                </div>
+                <div class="bg-slate-800/70 border border-slate-700/50 rounded-xl p-2.5 flex flex-col items-center gap-1.5">
+                    <i data-lucide="hash" class="w-4 h-4 text-blue-400"></i>
+                    <span>كود فريد</span>
+                </div>
+                <div class="bg-slate-800/70 border border-slate-700/50 rounded-xl p-2.5 flex flex-col items-center gap-1.5">
+                    <i data-lucide="zap" class="w-4 h-4 text-purple-400"></i>
+                    <span>فوري وآمن</span>
+                </div>
+            </div>
+
+            <!-- Google Sign-In Button -->
+            <button id="google-login-btn" class="w-full py-3.5 px-5 bg-white hover:bg-slate-100 active:scale-[0.99] text-slate-900 font-bold rounded-2xl shadow-lg transition-all flex items-center justify-center gap-3 cursor-pointer">
+                <svg class="w-5 h-5" viewBox="0 0 24 24">
+                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                </svg>
+                <span>المتابعة باستخدام Google</span>
+            </button>
+
+            <p id="login-error" class="text-rose-400 text-xs mt-4 hidden"></p>
+            <p class="text-slate-500 text-xs mt-6">
+                بريدك الإلكتروني يبقى مخفياً تماماً ولا يظهر لأي مستخدم آخر.
+            </p>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN APP WORKSPACE ==================== -->
+    <div id="app-screen" class="hidden flex-1 flex h-screen overflow-hidden relative">
+
+        <!-- SIDEBAR (Right side in RTL) -->
+        <aside id="sidebar" class="w-full md:w-80 lg:w-96 bg-[#1E293B] border-l border-slate-700/60 flex flex-col h-full shrink-0 z-20 transition-all duration-300">
+            
+            <!-- Top Brand Bar & Logout -->
+            <div class="px-4 py-3 border-b border-slate-700/60 flex items-center justify-between bg-[#0F172A]/40">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl brand-gradient flex items-center justify-center shadow-md">
+                        <svg class="w-5 h-5 text-white" viewBox="0 0 48 48" fill="none">
+                            <path d="M24 6C13.5 6 5 13.6 5 23C5 27.6 7.1 31.8 10.6 34.8L8 42L16.5 39.2C18.9 39.7 21.4 40 24 40C34.5 40 43 32.4 43 23C43 13.6 34.5 6 24 6Z" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M21 16L18.5 30M29.5 16L27 30M15.5 20.5H32.5M14.5 25.5H31.5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <span class="text-xl font-extrabold tracking-tight">
+                        <span class="text-white">Tag</span><span class="text-cyan-400">Talk</span>
+                    </span>
+                </div>
+                <button id="logout-btn" title="تسجيل الخروج" class="p-2 text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-xl transition-colors cursor-pointer">
+                    <i data-lucide="log-out" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- User Profile & Unique Code Card -->
+            <div class="p-4 border-b border-slate-700/60">
+                <div class="flex items-center gap-3 mb-3">
+                    <img id="my-avatar" src="https://placehold.co/80x80/1E293B/06B6D4?text=TT" alt="Avatar" class="w-12 h-12 rounded-2xl object-cover border-2 border-cyan-500/40 shadow-sm bg-slate-800">
+                    <div class="flex-1 min-w-0">
+                        <h2 id="my-name" class="font-bold text-slate-100 truncate text-base">مستخدم TagTalk</h2>
+                        <div class="flex items-center gap-1.5 text-xs text-emerald-400">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span>متصل الآن</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Unique Friend Code Box -->
+                <div class="brand-gradient-subtle border border-cyan-500/30 rounded-2xl p-3 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <span class="block text-[11px] text-cyan-300/90 font-medium mb-0.5">الكود الخاص بك (شارك مع أصدقائك)</span>
+                        <span id="my-code" class="font-mono font-bold text-lg tracking-wider text-white select-all">TT------</span>
+                    </div>
+                    <button id="copy-code-btn" class="px-3 py-2 bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/30 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 shrink-0 cursor-pointer">
+                        <i data-lucide="copy" class="w-4 h-4"></i>
+                        <span>نسخ</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Add Friend By Code Action -->
+            <div class="p-4 border-b border-slate-700/60">
+                <button id="open-add-modal-btn" class="w-full py-2.5 px-4 brand-gradient hover:opacity-95 active:scale-[0.99] text-white font-bold rounded-2xl shadow-lg shadow-blue-900/30 flex items-center justify-center gap-2 transition-all cursor-pointer">
+                    <i data-lucide="user-plus" class="w-5 h-5"></i>
+                    <span>إضافة صديق بالكود</span>
+                </button>
+            </div>
+
+            <!-- Active Conversations List -->
+            <div class="flex-1 overflow-y-auto p-2" id="chats-list">
+                <div id="no-chats-sidebar" class="text-center py-10 px-4 text-slate-400">
+                    <i data-lucide="message-square-dashed" class="w-10 h-10 mx-auto mb-3 opacity-40"></i>
+                    <p class="text-sm font-medium">لا توجد محادثات بعد</p>
+                    <p class="text-xs text-slate-500 mt-1">أضف صديقاً عبر كوده الخاص لبدء الدردشة</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN CHAT AREA (Left side in RTL) -->
+        <main id="chat-area" class="hidden md:flex flex-1 flex-col h-full bg-[#0F172A] relative">
+            
+            <!-- Empty State (No Chat Selected) -->
+            <div id="empty-chat-state" class="flex-1 flex flex-col items-center justify-center p-6 text-center">
+                <div class="w-24 h-24 rounded-3xl bg-[#1E293B] border border-slate-700/60 flex items-center justify-center mb-6 shadow-xl">
+                    <svg class="w-12 h-12 text-cyan-400" viewBox="0 0 48 48" fill="none">
+                        <path d="M24 6C13.5 6 5 13.6 5 23C5 27.6 7.1 31.8 10.6 34.8L8 42L16.5 39.2C18.9 39.7 21.4 40 24 40C34.5 40 43 32.4 43 23C43 13.6 34.5 6 24 6Z" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M21 16L18.5 30M29.5 16L27 30M15.5 20.5H32.5M14.5 25.5H31.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <h3 class="text-2xl font-bold text-white mb-2">مرحباً بك في TagTalk</h3>
+                <p class="text-slate-400 max-w-md text-sm leading-relaxed mb-6">
+                    تحدث بخصوصية تامة مع أصدقائك. شارك الكود الخاص بك أو استخدم زر <span class="text-cyan-400 font-semibold">"إضافة صديق بالكود"</span> لبدء محادثة جديدة.
+                </p>
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-800/80 border border-slate-700/60 text-xs text-slate-300">
+                    <i data-lucide="lock" class="w-3.5 h-3.5 text-emerald-400"></i>
+                    <span>بريدك الإلكتروني مخفي تماماً عن المستخدمين الآخرين</span>
+                </div>
+            </div>
+
+            <!-- Active Conversation Container -->
+            <div id="active-chat-container" class="hidden flex-col h-full w-full">
+                
+                <!-- Chat Header -->
+                <header class="px-4 py-3 bg-[#1E293B]/90 backdrop-blur-md border-b border-slate-700/60 flex items-center justify-between gap-3 shrink-0">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <!-- Back Button (Mobile Only) -->
+                        <button id="back-to-chats-btn" class="md:hidden p-2 -mr-1 text-slate-300 hover:text-white hover:bg-slate-700/50 rounded-xl transition-colors cursor-pointer">
+                            <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                        </button>
+                        <img id="chat-friend-avatar" src="https://placehold.co/80x80/1E293B/06B6D4?text=U" alt="Friend" class="w-11 h-11 rounded-2xl object-cover border border-slate-600/60 bg-slate-800 shrink-0">
+                        <div class="min-w-0">
+                            <h3 id="chat-friend-name" class="font-bold text-white truncate text-base">اسم الصديق</h3>
+                            <div class="flex items-center gap-2 mt-0.5">
+                                <span id="chat-friend-code" class="text-[11px] font-mono bg-cyan-500/15 text-cyan-300 border border-cyan-500/25 px-2 py-0.5 rounded-md">TT------</span>
+                                <span class="flex items-center gap-1 text-[11px] text-emerald-400">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                                    نشط
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Messages Thread -->
+                <div id="messages-container" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3 bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:20px_20px]">
+                    <!-- Messages injected here dynamically -->
+                </div>
+
+                <!-- Message Input Bar -->
+                <form id="message-form" class="p-3 sm:p-4 bg-[#1E293B]/90 backdrop-blur-md border-t border-slate-700/60 flex items-center gap-2.5 shrink-0">
+                    <input
+                        id="message-input"
+                        type="text"
+                        autocomplete="off"
+                        placeholder="اكتب رسالتك هنا..."
+                        class="flex-1 bg-[#0F172A] border border-slate-700 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 rounded-2xl px-4 py-3 text-sm text-white placeholder-slate-400 outline-none transition-all"
+                    >
+                    <button
+                        type="submit"
+                        id="send-btn"
+                        class="w-12 h-12 rounded-2xl brand-gradient hover:opacity-95 active:scale-95 text-white flex items-center justify-center shadow-lg shadow-blue-900/30 transition-all shrink-0 cursor-pointer"
+                    >
+                        <i data-lucide="send" class="w-5 h-5 -rotate-90"></i>
+                    </button>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <!-- ==================== ADD FRIEND MODAL ==================== -->
+    <div id="add-friend-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-[#1E293B] border border-slate-700/70 rounded-3xl p-6 shadow-2xl animate-fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xl font-bold text-white flex items-center gap-2">
+                    <i data-lucide="user-plus" class="w-5 h-5 text-cyan-400"></i>
+                    <span>إضافة صديق بالكود</span>
+                </h3>
+                <button id="close-add-modal-btn" class="p-1.5 text-slate-400 hover:text-white hover:bg-slate-700/50 rounded-xl transition-colors cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            
+            <p class="text-sm text-slate-400 mb-4">
+                أدخل الكود الفريد الخاص بصديقك (مثال: <span class="font-mono text-cyan-300">TT-X9K4M2</span>) للعثور عليه وبدء المحادثة.
+            </p>
+
+            <form id="search-friend-form" class="flex gap-2 mb-4">
+                <input
+                    id="friend-code-input"
+                    type="text"
+                    placeholder="TT-XXXXXX"
+                    class="flex-1 bg-[#0F172A] border border-slate-700 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 rounded-xl px-4 py-2.5 text-white font-mono uppercase tracking-wider text-center outline-none"
+                    dir="ltr"
+                    required
+                >
+                <button
+                    type="submit"
+                    id="search-friend-btn"
+                    class="px-5 py-2.5 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold rounded-xl transition-all active:scale-95 cursor-pointer shrink-0"
+                >
+                    بحث
+                </button>
+            </form>
+
+            <!-- Search Result Box -->
+            <div id="search-result-area" class="hidden"></div>
+        </div>
+    </div>
+
+    <!-- ==================== FIREBASE & APP LOGIC ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import {
+            getAuth,
+            GoogleAuthProvider,
+            signInWithPopup,
+            signInWithCustomToken,
+            signInAnonymously,
+            onAuthStateChanged,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc,
+            updateDoc,
+            addDoc,
+            collection,
+            query,
+            where,
+            getDocs,
+            onSnapshot
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Environment Config
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'tagtalk-app';
+        const firebaseConfig = typeof __firebase_config !== 'undefined'
+            ? JSON.parse(__firebase_config)
+            : {
+                // Fallback placeholder config if run outside environment
+                apiKey: "DEMO_API_KEY",
+                authDomain: "DEMO_PROJECT.firebaseapp.com",
+                projectId: "DEMO_PROJECT"
+            };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Firestore Collection References (Rule 1: Strict public/private paths)
+        const usersCol = collection(db, 'artifacts', appId, 'public', 'data', 'tagtalk_users');
+        const chatsCol = collection(db, 'artifacts', appId, 'public', 'data', 'tagtalk_chats');
+
+        // App State
+        let currentUser = null;
+        let currentUserProfile = null;
+        let activeChatId = null;
+        let activeFriend = null;
+        let unsubscribeChats = null;
+        let unsubscribeMessages = null;
+        let userProfilesCache = {};
+
+        // DOM Elements
+        const loadingOverlay = document.getElementById('loading-overlay');
+        const loginScreen = document.getElementById('login-screen');
+        const appScreen = document.getElementById('app-screen');
+        const googleLoginBtn = document.getElementById('google-login-btn');
+        const loginError = document.getElementById('login-error');
+        const logoutBtn = document.getElementById('logout-btn');
+
+        const myAvatar = document.getElementById('my-avatar');
+        const myName = document.getElementById('my-name');
+        const myCode = document.getElementById('my-code');
+        const copyCodeBtn = document.getElementById('copy-code-btn');
+
+        const sidebar = document.getElementById('sidebar');
+        const chatArea = document.getElementById('chat-area');
+        const chatsList = document.getElementById('chats-list');
+        const noChatsSidebar = document.getElementById('no-chats-sidebar');
+
+        const emptyChatState = document.getElementById('empty-chat-state');
+        const activeChatContainer = document.getElementById('active-chat-container');
+        const backToChatsBtn = document.getElementById('back-to-chats-btn');
+        const chatFriendAvatar = document.getElementById('chat-friend-avatar');
+        const chatFriendName = document.getElementById('chat-friend-name');
+        const chatFriendCode = document.getElementById('chat-friend-code');
+        const messagesContainer = document.getElementById('messages-container');
+        const messageForm = document.getElementById('message-form');
+        const messageInput = document.getElementById('message-input');
+
+        const openAddModalBtn = document.getElementById('open-add-modal-btn');
+        const closeAddModalBtn = document.getElementById('close-add-modal-btn');
+        const addFriendModal = document.getElementById('add-friend-modal');
+        const searchFriendForm = document.getElementById('search-friend-form');
+        const friendCodeInput = document.getElementById('friend-code-input');
+        const searchResultArea = document.getElementById('search-result-area');
+
+        // Helper: Show Toast
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = type === 'error'
+                ? 'bg-rose-500/95 text-white border-rose-400/50'
+                : 'bg-slate-800/95 text-white border-cyan-500/50';
+            toast.className = `${colors} border backdrop-blur-md px-4 py-3 rounded-2xl shadow-xl text-sm font-semibold text-center animate-fade-in`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        // Helper: Copy text safely
+        function copyToClipboard(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(`تم نسخ الكود: ${text}`);
+            } catch (err) {
+                showToast('تعذر النسخ، يرجى النسخ يدوياً', 'error');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // Helper: Generate Unique Friend Code (TT-XXXXXX)
+        function generateFriendCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code = 'TT-';
+            for (let i = 0; i < 6; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return code;
+        }
+
+        // Helper: Format timestamp
+        function formatTime(ts) {
+            if (!ts) return '';
+            const d = new Date(ts);
+            return d.toLocaleTimeString('ar-MA', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        // Initialize or fetch user profile (NO email stored in public profile for privacy!)
+        async function ensureUserProfile(user) {
+            const userDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'tagtalk_users', user.uid);
+            const snap = await getDoc(userDocRef);
+
+            if (snap.exists()) {
+                return snap.data();
+            }
+
+            // Generate a guaranteed unique code by checking existing users
+            let uniqueCode = generateFriendCode();
+            let exists = true;
+            let attempts = 0;
+            while (exists && attempts < 10) {
+                attempts++;
+                const q = query(usersCol, where('friendCode', '==', uniqueCode));
+                const querySnap = await getDocs(q);
+                if (querySnap.empty) {
+                    exists = false;
+                } else {
+                    uniqueCode = generateFriendCode();
+                }
+            }
+
+            const defaultName = user.displayName || `مستخدم ${uniqueCode.slice(-4)}`;
+            const defaultAvatar = user.photoURL || `https://placehold.co/120x120/1E293B/06B6D4?text=${encodeURIComponent(defaultName.charAt(0))}`;
+
+            const profileData = {
+                uid: user.uid,
+                displayName: defaultName,
+                photoURL: defaultAvatar,
+                friendCode: uniqueCode,
+                createdAt: Date.now()
+            };
+
+            await setDoc(userDocRef, profileData);
+            return profileData;
+        }
+
+        // Render User Profile in Sidebar
+        function renderProfile(profile) {
+            myName.textContent = profile.displayName;
+            myAvatar.src = profile.photoURL;
+            myAvatar.onerror = () => {
+                myAvatar.src = 'https://placehold.co/120x120/1E293B/06B6D4?text=TT';
+            };
+            myCode.textContent = profile.friendCode;
+        }
+
+        // Fetch and cache another user's public profile
+        async function getFriendProfile(uid) {
+            if (userProfilesCache[uid]) return userProfilesCache[uid];
+            const ref = doc(db, 'artifacts', appId, 'public', 'data', 'tagtalk_users', uid);
+            const snap = await getDoc(ref);
+            if (snap.exists()) {
+                userProfilesCache[uid] = snap.data();
+                return userProfilesCache[uid];
+            }
+            return { uid, displayName: 'مستخدم TagTalk', photoURL: 'https://placehold.co/80x80/1E293B/06B6D4?text=?', friendCode: 'TT------' };
+        }
+
+        // Subscribe to User's Active Chats
+        function subscribeToChats() {
+            if (!currentUser) return;
+            if (unsubscribeChats) unsubscribeChats();
+
+            // Rule 2: Simple query without compound orderBy/where
+            unsubscribeChats = onSnapshot(chatsCol, async (snapshot) => {
+                const userChats = [];
+                snapshot.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    if (Array.isArray(data.participants) && data.participants.includes(currentUser.uid)) {
+                        userChats.push({ id: docSnap.id, ...data });
+                    }
+                });
+
+                // Sort by updatedAt descending in JS memory
+                userChats.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+                if (userChats.length === 0) {
+                    chatsList.innerHTML = '';
+                    chatsList.appendChild(noChatsSidebar);
+                    noChatsSidebar.classList.remove('hidden');
+                    return;
+                }
+
+                noChatsSidebar.classList.add('hidden');
+                const fragment = document.createDocumentFragment();
+
+                for (const chat of userChats) {
+                    const friendUid = chat.participants.find(id => id !== currentUser.uid);
+                    const friend = await getFriendProfile(friendUid);
+
+                    const isSelected = activeChatId === chat.id;
+                    const item = document.createElement('button');
+                    item.className = `w-full text-right p-3 rounded-2xl flex items-center gap-3 mb-1 transition-all cursor-pointer ${
+                        isSelected
+                            ? 'bg-gradient-to-l from-blue-600/25 to-purple-600/20 border border-cyan-500/40'
+                            : 'hover:bg-slate-800/80 border border-transparent'
+                    }`;
+                    item.innerHTML = `
+                        <img src="${friend.photoURL}" onerror="this.src='https://placehold.co/80x80/1E293B/06B6D4?text=U'" class="w-12 h-12 rounded-2xl object-cover shrink-0 border border-slate-600/50 bg-slate-800">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between gap-2 mb-0.5">
+                                <h4 class="font-bold text-slate-100 truncate text-sm">${escapeHtml(friend.displayName)}</h4>
+                                <span class="text-[11px] text-slate-400 shrink-0">${formatTime(chat.updatedAt)}</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-2">
+                                <p class="text-xs text-slate-400 truncate">${escapeHtml(chat.lastMessage || 'ابدأ المحادثة الآن...')}</p>
+                            </div>
+                        </div>
+                    `;
+                    item.addEventListener('click', () => openChat(chat.id, friend));
+                    fragment.appendChild(item);
+                }
+
+                chatsList.innerHTML = '';
+                chatsList.appendChild(fragment);
+            }, (error) => {
+                console.error('Error listening to chats:', error);
+            });
+        }
+
+        // Escape HTML to prevent XSS
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // Open a specific chat thread
+        function openChat(chatId, friend) {
+            activeChatId = chatId;
+            activeFriend = friend;
+
+            // Update mobile visibility
+            sidebar.classList.add('hidden', 'md:flex');
+            chatArea.classList.remove('hidden');
+            chatArea.classList.add('flex');
+
+            emptyChatState.classList.add('hidden');
+            activeChatContainer.classList.remove('hidden');
+            activeChatContainer.classList.add('flex');
+
+            chatFriendAvatar.src = friend.photoURL;
+            chatFriendName.textContent = friend.displayName;
+            chatFriendCode.textContent = friend.friendCode;
+
+            subscribeToMessages(chatId);
+            // Re-render sidebar highlight
+            subscribeToChats();
+        }
+
+        // Subscribe to Messages of active chat
+        function subscribeToMessages(chatId) {
+            if (!currentUser) return;
+            if (unsubscribeMessages) unsubscribeMessages();
+
+            const msgsCol = collection(db, 'artifacts', appId, 'public', 'data', 'tagtalk_chats', chatId, 'messages');
+            unsubscribeMessages = onSnapshot(msgsCol, (snapshot) => {
+                const messages = [];
+                snapshot.forEach(docSnap => {
+                    messages.push({ id: docSnap.id, ...docSnap.data() });
+                });
+
+                // Sort ascending by createdAt in JS memory
+                messages.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+                messagesContainer.innerHTML = '';
+                if (messages.length === 0) {
+                    messagesContainer.innerHTML = `
+                        <div class="text-center my-auto py-10 text-slate-400 text-sm">
+                            <p>مرحباً! أرسل أول رسالة إلى <span class="text-cyan-400 font-bold">${escapeHtml(activeFriend.displayName)}</span></p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                messages.forEach(msg => {
+                    const isMe = msg.senderId === currentUser.uid;
+                    const bubble = document.createElement('div');
+                    bubble.className = `flex flex-col ${isMe ? 'items-start' : 'items-end'} animate-fade-in`;
+                    bubble.innerHTML = `
+                        <div class="max-w-[82%] sm:max-w-[70%] px-4 py-2.5 rounded-2xl shadow-md text-sm leading-relaxed break-words ${
+                            isMe
+                                ? 'msg-sent-gradient text-white rounded-br-sm'
+                                : 'bg-[#1E293B] border border-slate-700/70 text-slate-100 rounded-bl-sm'
+                        }">
+                            ${escapeHtml(msg.text)}
+                        </div>
+                        <div class="flex items-center gap-1 mt-1 px-1 text-[10px] text-slate-400">
+                            <span>${formatTime(msg.createdAt)}</span>
+                            ${isMe ? '<i data-lucide="check-check" class="w-3.5 h-3.5 text-cyan-400"></i>' : ''}
+                        </div>
+                    `;
+                    messagesContainer.appendChild(bubble);
+                });
+
+                lucide.createIcons();
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }, (error) => {
+                console.error('Error listening to messages:', error);
+            });
+        }
+
+        // Send a new message
+        messageForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const text = messageInput.value.trim();
+            if (!text || !activeChatId || !currentUser) return;
+
+            messageInput.value = '';
+            const now = Date.now();
+
+            try {
+                const msgsCol = collection(db, 'artifacts', appId, 'public', 'data', 'tagtalk_chats', activeChatId, 'messages');
+                await addDoc(msgsCol, {
+                    text,
+                    senderId: currentUser.uid,
+                    createdAt: now
+                });
+
+                const chatDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'tagtalk_chats', activeChatId);
+                await updateDoc(chatDocRef, {
+                    lastMessage: text,
+                    updatedAt: now
+                });
+            } catch (err) {
+                console.error('Send error:', err);
+                showToast('حدث خطأ أثناء إرسال الرسالة', 'error');
+            }
+        });
+
+        // Search Friend by Code
+        searchFriendForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const code = friendCodeInput.value.trim().toUpperCase();
+            if (!code || !currentUser) return;
+
+            if (code === currentUserProfile?.friendCode) {
+                searchResultArea.classList.remove('hidden');
+                searchResultArea.innerHTML = `<div class="p-3 bg-amber-500/15 border border-amber-500/30 rounded-xl text-amber-300 text-xs text-center">هذا هو الكود الخاص بك! أدخل كود صديقك.</div>`;
+                return;
+            }
+
+            searchResultArea.classList.remove('hidden');
+            searchResultArea.innerHTML = `<div class="p-3 text-slate-400 text-xs text-center">جاري البحث عن ${escapeHtml(code)}...</div>`;
+
+            try {
+                const q = query(usersCol, where('friendCode', '==', code));
+                const snap = await getDocs(q);
+
+                if (snap.empty) {
+                    searchResultArea.innerHTML = `<div class="p-3 bg-rose-500/15 border border-rose-500/30 rounded-xl text-rose-300 text-xs text-center">لم يتم العثور على أي مستخدم بهذا الكود.</div>`;
+                    return;
+                }
+
+                const friend = snap.docs[0].data();
+                userProfilesCache[friend.uid] = friend;
+
+                searchResultArea.innerHTML = `
+                    <div class="p-3 bg-[#0F172A] border border-cyan-500/30 rounded-2xl flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <img src="${friend.photoURL}" onerror="this.src='https://placehold.co/80x80/1E293B/06B6D4?text=U'" class="w-11 h-11 rounded-xl object-cover shrink-0">
+                            <div class="min-w-0">
+                                <h4 class="font-bold text-white text-sm truncate">${escapeHtml(friend.displayName)}</h4>
+                                <span class="text-xs font-mono text-cyan-400">${friend.friendCode}</span>
+                            </div>
+                        </div>
+                        <button id="start-chat-found-btn" class="px-4 py-2 brand-gradient text-white text-xs font-bold rounded-xl cursor-pointer shrink-0 hover:opacity-90">
+                            بدء محادثة
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('start-chat-found-btn').addEventListener('click', () => startOrOpenChatWith(friend));
+            } catch (err) {
+                console.error('Search error:', err);
+                searchResultArea.innerHTML = `<div class="p-3 bg-rose-500/15 border border-rose-500/30 rounded-xl text-rose-300 text-xs text-center">حدث خطأ أثناء البحث، حاول مرة أخرى.</div>`;
+            }
+        });
+
+        // Start or Open Existing 1-on-1 Chat
+        async function startOrOpenChatWith(friend) {
+            if (!currentUser) return;
+            // Deterministic chat ID so two users share the exact same chat room
+            const participants = [currentUser.uid, friend.uid].sort();
+            const chatId = `${participants[0]}_${participants[1]}`;
+            const chatRef = doc(db, 'artifacts', appId, 'public', 'data', 'tagtalk_chats', chatId);
+
+            try {
+                const snap = await getDoc(chatRef);
+                if (!snap.exists()) {
+                    await setDoc(chatRef, {
+                        participants,
+                        lastMessage: '',
+                        updatedAt: Date.now(),
+                        createdAt: Date.now()
+                    });
+                }
+                closeAddModal();
+                openChat(chatId, friend);
+            } catch (err) {
+                console.error('Start chat error:', err);
+                showToast('تعذر فتح المحادثة', 'error');
+            }
+        }
+
+        // Modal Handlers
+        function closeAddModal() {
+            addFriendModal.classList.add('hidden');
+            friendCodeInput.value = '';
+            searchResultArea.classList.add('hidden');
+            searchResultArea.innerHTML = '';
+        }
+        openAddModalBtn.addEventListener('click', () => {
+            addFriendModal.classList.remove('hidden');
+            friendCodeInput.focus();
+        });
+        closeAddModalBtn.addEventListener('click', closeAddModal);
+        addFriendModal.addEventListener('click', (e) => {
+            if (e.target === addFriendModal) closeAddModal();
+        });
+
+        // Copy Code Button
+        copyCodeBtn.addEventListener('click', () => {
+            if (currentUserProfile?.friendCode) {
+                copyToClipboard(currentUserProfile.friendCode);
+            }
+        });
+
+        // Mobile Back Button
+        backToChatsBtn.addEventListener('click', () => {
+            activeChatId = null;
+            sidebar.classList.remove('hidden');
+            chatArea.classList.add('hidden');
+            chatArea.classList.remove('flex');
+        });
+
+        // Google Login Button
+        googleLoginBtn.addEventListener('click', async () => {
+            loginError.classList.add('hidden');
+            googleLoginBtn.disabled = true;
+            try {
+                const provider = new GoogleAuthProvider();
+                await signInWithPopup(auth, provider);
+            } catch (err) {
+                console.error('Google Sign-In error:', err);
+                // Friendly fallback message for iframe/sandboxed environments
+                loginError.textContent = 'تعذر فتح نافذة Google في هذا الوضع. جاري الدخول بحساب تجريبي...';
+                loginError.classList.remove('hidden');
+                try {
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                } catch (fallbackErr) {
+                    loginError.textContent = 'حدث خطأ أثناء تسجيل الدخول. تأكد من إعدادات Firebase.';
+                }
+            } finally {
+                googleLoginBtn.disabled = false;
+            }
+        });
+
+        // Logout Button
+        logoutBtn.addEventListener('click', async () => {
+            if (unsubscribeChats) unsubscribeChats();
+            if (unsubscribeMessages) unsubscribeMessages();
+            activeChatId = null;
+            await signOut(auth);
+        });
+
+        // Auth State Listener
+        onAuthStateChanged(auth, async (user) => {
+            loadingOverlay.classList.add('hidden');
+            if (user) {
+                currentUser = user;
+                try {
+                    currentUserProfile = await ensureUserProfile(user);
+                    renderProfile(currentUserProfile);
+                    loginScreen.classList.add('hidden');
+                    appScreen.classList.remove('hidden');
+                    appScreen.classList.add('flex');
+                    subscribeToChats();
+                    lucide.createIcons();
+                } catch (err) {
+                    console.error('Profile init error:', err);
+                    showToast('تعذر تحميل الملف الشخصي', 'error');
+                }
+            } else {
+                currentUser = null;
+                currentUserProfile = null;
+                appScreen.classList.add('hidden');
+                appScreen.classList.remove('flex');
+                loginScreen.classList.remove('hidden');
+                loginScreen.classList.add('flex');
+                lucide.createIcons();
+            }
+        });
+
+        // Initial Icon Render
+        lucide.createIcons();
+    </script>
+</body>
+</html>
